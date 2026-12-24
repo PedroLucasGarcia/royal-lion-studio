@@ -484,6 +484,108 @@ button { font: inherit; }
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: .5rem; margin-top: 2.5rem; }
 .gallery-grid img { width: 100%; aspect-ratio: 4 / 5; border-radius: 6px; object-fit: cover; }
 
+/* Ver mais: botão por baixo da frase, só clicável com o arco aberto */
+.works-more { margin-top: 1.25rem; }
+.works-head .works-more { pointer-events: none; }
+.works-stage.is-open .works-head .works-more { pointer-events: auto; }
+.works-more-static:empty { display: none; }
+.works-more-static { margin-top: 1.5rem; }
+@media (hover: hover) {
+  .works-more:hover .ico { transform: translateX(3px); }
+}
+
+.gallery-shot { display: block; padding: 0; border: 0; border-radius: 6px; background: var(--surface); cursor: zoom-in; overflow: hidden; }
+.gallery-shot img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; transition: transform .6s var(--out), opacity .3s ease-out; }
+@media (hover: hover) {
+  .gallery-shot:hover img { transform: scale(1.03); }
+}
+
+/* álbum: ecrã inteiro, a página por trás não rola */
+html.is-locked { overflow: hidden; }
+.album {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0 var(--gutter) 3rem;
+  border: 0;
+  background: var(--ink);
+  color: var(--white);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.album::backdrop { background: var(--ink); }
+.album[open] { animation: album-in .5s var(--out); }
+@keyframes album-in { from { opacity: 0; transform: translateY(1.5rem); } }
+.album-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.25rem 0 1rem;
+  background: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.album-title { margin: 0; font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -.03em; }
+.album-count { margin: 0; color: var(--ash); }
+.album .album-close { position: static; margin-left: auto; align-self: center; }
+.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 15rem), 1fr)); gap: .5rem; margin-top: 1rem; }
+
+/* foto ampliada: contador e setas */
+.works-count { position: absolute; top: 1.75rem; left: 1.25rem; margin: 0; color: var(--ash); font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.works-step {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: -1.375rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--white);
+  cursor: pointer;
+}
+.works-prev { left: 1rem; }
+.works-next { right: 1rem; }
+.works-view img { touch-action: pan-y; user-select: none; }
+.works-frame { display: flex; flex-direction: column; align-items: center; gap: .875rem; }
+.works-frame.has-swap img { max-height: calc(100dvh - 11rem); }
+.works-pic { position: relative; }
+.works-tag,
+.shot-tag {
+  position: absolute;
+  left: .625rem;
+  padding: .25rem .5rem;
+  border-radius: 4px;
+  background: rgb(17 17 16 / .82);
+  color: var(--white);
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.works-tag { top: .625rem; }
+.shot-tag { bottom: .625rem; }
+.gallery-shot { position: relative; }
+
+.album-sub { margin: 2.25rem 0 0; font-size: 1.25rem; font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }
+.album-part:first-of-type .album-sub { margin-top: 1.25rem; }
+.gallery-clip { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 6px; background: var(--surface); object-fit: cover; }
+@media (max-width: 699px) {
+  .works-step { top: auto; bottom: 1rem; margin-top: 0; }
+  .works-frame.has-swap img { max-height: calc(100dvh - 14rem); }
+  .works-prev { left: calc(50% - 3.25rem); }
+  .works-next { right: calc(50% - 3.25rem); }
+}
+@media (hover: hover) {
+  .works-step:hover, .works-close:hover { background: #232321; border-color: rgb(236 228 214 / .4); }
+}
+
 /* ---------- equipa ---------- */
 .team { padding: var(--section) var(--gutter) 0; }
 .team-head { max-width: 40rem; margin-inline: auto; text-align: center; }

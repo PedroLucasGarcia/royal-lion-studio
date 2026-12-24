@@ -90,13 +90,14 @@ const SECTIONS = [
     id: 'galeria', label: 'Galeria e opiniões', groups: [
       {
         title: 'Galeria de trabalhos',
-        note: 'As fotos aparecem na animação de cartões, por esta ordem. Enquanto não houver fotos, a secção mostra lugares vazios com o aviso abaixo.',
+        note: 'As primeiras 24 fotos aparecem na animação de cartões, por esta ordem; o botão Ver mais mostra todas. Enquanto não houver fotos, a secção mostra lugares vazios com o aviso abaixo.',
         fields: [
           { path: 'gallery.visible', label: 'Mostrar a galeria no site', type: 'toggle', wide: true },
           { path: 'gallery.title', label: 'Título', type: 'text', wide: true },
           { path: 'gallery.text', label: 'Frase com fotos', type: 'text', hint: 'Vazio ou entre [ ], não aparece no site.' },
           { path: 'gallery.pending', label: 'Aviso sem fotos', type: 'text', hint: 'Vazio ou entre [ ], não aparece no site.' },
           { path: 'gallery.open', label: 'Texto no verso do cartão', type: 'text', placeholder: 'ex. Ver foto' },
+          { path: 'gallery.more', label: 'Botão para ver todas as fotos', type: 'text', placeholder: 'ex. Ver mais trabalhos' },
           {
             path: 'gallery.images', label: 'Fotos', hideLabel: true, type: 'list', addLabel: 'Adicionar foto', blank: { src: '', alt: '' }, cols: 1, wide: true,
             item: [

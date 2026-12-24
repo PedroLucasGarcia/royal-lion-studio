@@ -91,11 +91,11 @@
     return { node: btn, img, src: photo.src };
   }
 
-  window.mountWorks = function mountWorks({ section, stage, layer, head, title, text, bar, dock, images, openLabel }) {
+  window.mountWorks = function mountWorks({ section, stage, layer, head, title, text, bar, dock, images, openLabel, view: openPhoto }) {
     const n = images.length
       ? Math.min(36, Math.max(images.length, window.innerWidth < 700 ? 14 : 24))
       : (window.innerWidth < 700 ? 14 : 24);
-    const view = images.length ? makeViewer() : null;
+    const view = images.length ? (openPhoto || makeViewer()) : null;
 
     const cards = [];
     for (let i = 0; i < n; i += 1) {

@@ -28,6 +28,152 @@
     svg.append(p);
     return svg;
   }
+  function iconButton(cls, label, d) {
+    const b = el('button', cls);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.append(icon(d));
+    return b;
+  }
+  const CLOSE = 'M5 5l14 14M19 5 5 19';
+  const PREV = 'M15 5l-7 7 7 7';
+  const NEXT = 'M9 5l7 7-7 7';
+
+  // foto ampliada, com anterior e seguinte; abre por cima do álbum.
+  // Quando a foto tem o antes, um botão por baixo troca entre antes e depois.
+  function makePhotoViewer(list) {
+    const dialog = el('dialog', 'works-view');
+    dialog.setAttribute('aria-label', 'Foto ampliada');
+    const frame = el('div', 'works-frame');
+    const pic = el('div', 'works-pic');
+    const img = el('img');
+    const tag = el('span', 'works-tag', 'Antes');
+    pic.append(img, tag);
+    const swap = el('button', 'btn btn-ghost works-swap');
+    swap.type = 'button';
+    frame.append(pic, swap);
+    const count = el('p', 'works-count');
+    const close = iconButton('works-close', 'Fechar', CLOSE);
+    const prev = iconButton('works-step works-prev', 'Foto anterior', PREV);
+    const next = iconButton('works-step works-next', 'Foto seguinte', NEXT);
+    dialog.append(frame, count, prev, next, close);
+    document.body.append(dialog);
+    let at = 0;
+    let seq = [...list.keys()];
+    let early = false;
+    const paint = () => {
+      const photo = list[seq[at]];
+      const side = early && photo.before ? photo.before : photo;
+      img.src = side.full;
+      img.alt = side.alt;
+      tag.hidden = side === photo;
+      swap.hidden = !photo.before;
+      swap.textContent = early ? 'Ver depois' : 'Ver antes';
+      frame.classList.toggle('has-swap', !!photo.before);
+    };
+    const show = (i) => {
+      at = (i + seq.length) % seq.length;
+      early = false;
+      paint();
+      count.textContent = `${at + 1} de ${seq.length}`;
+    };
+    swap.addEventListener('click', () => { early = !early; paint(); });
+    close.addEventListener('click', () => dialog.close());
+    prev.addEventListener('click', () => show(at - 1));
+    next.addEventListener('click', () => show(at + 1));
+    dialog.addEventListener('click', (e) => { if (e.target === dialog || e.target === frame) dialog.close(); });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(at - 1);
+      if (e.key === 'ArrowRight') show(at + 1);
+    });
+    let x0 = null;
+    img.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+    img.addEventListener('pointerup', (e) => {
+      if (x0 !== null && Math.abs(e.clientX - x0) > 40) show(at + (e.clientX < x0 ? 1 : -1));
+      x0 = null;
+    });
+    // order: a sequência de índices que anterior e seguinte percorrem
+    return (i, order) => {
+      seq = order || [...list.keys()];
+      show(Math.max(0, seq.indexOf(i)));
+      if (!dialog.open) dialog.showModal();
+    };
+  }
+
+  // "Ver mais": todas as fotos pela ordem da lista e, à parte, os vídeos
+  function makeAlbum(list, videos, view) {
+    const dialog = el('dialog', 'album');
+    dialog.setAttribute('aria-labelledby', 'albumTitle');
+    const head = el('div', 'album-head');
+    const title = el('h2', 'album-title', C.gallery.title || 'Trabalhos');
+    title.id = 'albumTitle';
+    const close = iconButton('works-close album-close', 'Fechar', CLOSE);
+    const counts = [`${list.length} fotos`];
+    if (videos.length) counts.push(`${videos.length} ${videos.length === 1 ? 'vídeo' : 'vídeos'}`);
+    head.append(title, el('p', 'album-count', counts.join(' · ')), close);
+    dialog.append(head);
+    const part = (name) => {
+      const box = el('section', 'album-part');
+      const h = el('h3', 'album-sub', name);
+      const grid = el('div', 'album-grid');
+      box.append(h, grid);
+      dialog.append(box);
+      return grid;
+    };
+    const photos = list.length ? part('Fotos') : null;
+    const clips = videos.length ? part('Vídeos') : null;
+    const playing = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) e.target.play().catch(() => {});
+        else e.target.pause();
+      }
+    }, { root: dialog, threshold: 0.4 });
+    let filled = false;
+    const fill = () => {
+      if (filled) return;
+      filled = true;
+      const order = [...list.keys()];
+      if (photos) photos.append(...order.map((i) => {
+        const btn = el('button', 'gallery-shot');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `${C.gallery.open || 'Ver foto'}: ${list[i].alt}`);
+        const img = el('img');
+        img.src = list[i].src;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        btn.append(img);
+        if (list[i].before) btn.append(el('span', 'shot-tag', 'Antes e depois'));
+        btn.addEventListener('click', () => view(i, order));
+        return btn;
+      }));
+      if (clips) clips.append(...videos.map((v) => {
+        const video = el('video', 'gallery-clip');
+        video.src = v.src;
+        if (v.poster) video.poster = v.poster;
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.preload = 'none';
+        video.setAttribute('aria-label', v.alt || 'Vídeo de um trabalho');
+        if (reduceMotion) video.controls = true;
+        else playing.observe(video);
+        return video;
+      }));
+    };
+    close.addEventListener('click', () => dialog.close());
+    document.body.append(dialog);
+    dialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('is-locked');
+      dialog.querySelectorAll('video').forEach((v) => v.pause());
+    });
+    return () => {
+      fill();
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      document.documentElement.classList.add('is-locked');
+    };
+  }
 
   // ---------- texto e imagens editáveis ----------
   document.querySelectorAll('[data-c]').forEach((n) => {
@@ -119,7 +265,19 @@
   // ---------- trabalhos ----------
   // sem fotos, a secção mostra lugares à espera; nunca imagens que não sejam da casa
   const WORK_ALT = 'Trabalho da Royal Lion Studio';
-  const images = (C.gallery.images || []).filter((g) => g.src);
+  // as primeiras fotos da lista vão para a animação; o "Ver mais" mostra todas
+  const HOME_MAX = 24;
+  // a versão grande só vale enquanto corresponder à pequena (o painel troca só o src)
+  const bigOf = (g) => (g.full && g.src.replace(/-480(\.\w+)$/, '$1') === g.full ? g.full : g.src);
+  const images = (C.gallery.images || []).filter((g) => g.src)
+    .map((g) => ({
+      src: g.src,
+      full: bigOf(g),
+      alt: g.alt || WORK_ALT,
+      before: g.before && g.before.full && g.full === bigOf(g) ? { full: g.before.full, alt: g.before.alt || 'Antes' } : null,
+    }));
+  const videos = (C.gallery.videos || []).filter((v) => v.src);
+  const home = images.slice(0, HOME_MAX);
   if (C.gallery.visible !== false) {
     const section = $('trabalhos');
     section.hidden = false;
@@ -129,13 +287,20 @@
       $('galleryText').textContent = line;
       $('galleryText').hidden = false;
     }
+    const viewer = images.length ? makePhotoViewer(images) : null;
+    const album = images.length > home.length || videos.length ? makeAlbum(images, videos, viewer) : null;
+    if (album) {
+      $('worksMore').hidden = false;
+      $('worksMore').addEventListener('click', album);
+    }
     let animated = false;
     if (!reduceMotion && typeof window.mountWorks === 'function') {
       try {
         window.mountWorks({
           section, stage: $('worksStage'), layer: $('worksCards'), head: $('worksHead'), title: $('galleryTitle'),
-          text: $('galleryText'), bar: $('bar'), dock: $('dock'),
-          images: images.map((g) => ({ src: g.src, alt: g.alt || WORK_ALT })),
+          text: $('worksExtra'), bar: $('bar'), dock: $('dock'),
+          images: home,
+          view: viewer ? (photo) => viewer(images.indexOf(photo)) : null,
           openLabel: C.gallery.open || 'Ver foto',
         });
         animated = true;
@@ -143,13 +308,19 @@
     }
     if (!animated) {
       section.classList.add('is-static');
-      $('galleryGrid').append(...images.map((g) => {
+      $('galleryGrid').append(...home.map((g, i) => {
+        const btn = el('button', 'gallery-shot');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `${C.gallery.open || 'Ver foto'}: ${g.alt}`);
         const img = el('img');
         img.src = g.src;
-        img.alt = g.alt || WORK_ALT;
+        img.alt = '';
         img.loading = 'lazy';
-        return img;
+        btn.append(img);
+        btn.addEventListener('click', () => viewer(i));
+        return btn;
       }));
+      if (album) $('worksMoreStatic').append($('worksMore'));
     }
   } else {
     document.querySelectorAll('[data-nav="works"]').forEach((n) => { n.hidden = true; });
