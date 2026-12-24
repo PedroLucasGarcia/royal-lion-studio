@@ -1,6 +1,7 @@
 'use strict';
 // Trabalhos: os cartões espalham-se, formam uma linha e um círculo à volta do título;
 // o scroll abre o círculo num arco que percorre as fotos. O scroll da página nunca é retido.
+// No telemóvel não há círculo: o arco já está aberto e o scroll só passa as fotos.
 (function () {
   const MORPH_END = 0.22;
   const TO_LINE_MS = 300;
@@ -22,6 +23,35 @@
       return true;
     }
     return false;
+  }
+
+  // telemóvel deitado: o mesmo corte do styles.css
+  const SHORT = window.matchMedia('(orientation: landscape) and (max-height: 499px)');
+
+  // ponto de um anel de cantos redondos com meia-largura a e meia-altura b;
+  // u vai de 0 a 1 no sentido dos ponteiros, a partir do topo
+  function ringPoint(a, b, u) {
+    const r = Math.min(a, b);
+    const lx = a - r;
+    const ly = b - r;
+    const q = (Math.PI * r) / 2;
+    let s = u * 4 * (q + lx + ly);
+    const legs = [
+      [lx, (d) => [d, -b, 0]],
+      [q, (d) => [lx + r * Math.sin(d / r), -ly - r * Math.cos(d / r), deg(d / r)]],
+      [2 * ly, (d) => [a, d - ly, 90]],
+      [q, (d) => [lx + r * Math.cos(d / r), ly + r * Math.sin(d / r), 90 + deg(d / r)]],
+      [2 * lx, (d) => [lx - d, b, 180]],
+      [q, (d) => [-lx - r * Math.sin(d / r), ly + r * Math.cos(d / r), 180 + deg(d / r)]],
+      [2 * ly, (d) => [-a, ly - d, 270]],
+      [q, (d) => [-lx - r * Math.cos(d / r), -ly - r * Math.sin(d / r), 270 + deg(d / r)]],
+      [lx, (d) => [d - lx, -b, 360]],
+    ];
+    for (const [len, at] of legs) {
+      if (s <= len) return at(s);
+      s -= len;
+    }
+    return [0, -b, 360];
   }
 
   function makeViewer() {
@@ -92,9 +122,11 @@
   }
 
   window.mountWorks = function mountWorks({ section, stage, layer, head, title, text, bar, dock, images, openLabel, view: openPhoto }) {
-    const n = images.length
-      ? Math.min(36, Math.max(images.length, window.innerWidth < 700 ? 14 : 24))
-      : (window.innerWidth < 700 ? 14 : 24);
+    // no telemóvel e no tablet entram menos fotos, para nenhuma tapar outra
+    const isPhone = () => window.innerWidth < 700 || SHORT.matches;
+    let phone = isPhone();
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const n = phone ? 12 : touch ? 16 : Math.min(36, Math.max(images.length, 24));
     const view = images.length ? (openPhoto || makeViewer()) : null;
 
     const cards = [];
@@ -106,6 +138,7 @@
         rx: Math.random(), ry: Math.random(), rr: Math.random(),
         x: 0, y: 0, r: 0, s: 0.6, o: 0,
         vx: 0, vy: 0, vr: 0, vs: 0, vo: 0,
+        side: 'ring', arrived: true,
       });
       cards.push(card);
     }
@@ -114,35 +147,92 @@
     let w = 0; let h = 0; let cardW = 0; let cardH = 0; let circleR = 0; let circleS = 0.3;
     let stepPx = 0; let stepAng = 0; let arcR = 0; let cStart = 0; let cEnd = 0;
     let headFrom = 0; let headTo = 0; let apexY = 0;
+    let compact = false; let ringA = 0; let ringB = 0; let midY = 0;
+
+    // o palco tem a altura do ecrã sem as barras do browser; a composição usa só a parte visível
+    function measureCompact() {
+      const short = SHORT.matches;
+      if (!window.visualViewport || window.visualViewport.scale < 1.01) h = Math.min(stage.clientHeight, window.innerHeight);
+      const barH = bar.offsetHeight;
+      const floor = h - (short ? 0 : dock.offsetHeight);
+      midY = (barH + floor) / 2;
+      headFrom = midY - title.offsetHeight / 2;
+      headTo = barH + (short ? 8 : 16);
+
+      const gap = short ? 12 : 24;
+      const roomTop = headTo + head.offsetHeight + gap;
+      const room = Math.max(90, floor - gap - roomTop);
+      cardH = short ? room * 0.88 : Math.min(room * 0.8, w * 0.72, 340);
+      cardW = cardH * 0.71;
+      apexY = short ? roomTop + cardH / 2 : roomTop + room / 2;
+
+      // arco: a distância conta-se na base dos cartões, onde ficam mais juntos, e nunca dá a volta
+      arcR = short ? w * 2.2 : Math.max(w * 1.8, h * 0.9);
+      const angle = () => 2 * Math.atan((cardW + 12) / 2 / (arcR - cardH / 2));
+      while (n * angle() > rad(300)) arcR *= 1.1;
+      stepAng = angle();
+      stepPx = arcR * stepAng;
+      if (phone) return;
+
+      // roda: o maior cartão que cabe no ecrã, à volta do título e sem tocar no vizinho
+      const maxX = Math.min(w / 2 - 8, (floor - barH) * 1.5);
+      const maxY = Math.min((floor - barH) / 2 - 8, maxX * 1.7);
+      // a largura do texto, porque o título ocupa a linha toda
+      const words = document.createRange();
+      words.selectNodeContents(title);
+      const tw = words.getBoundingClientRect().width / 2 + 10;
+      const th = title.offsetHeight / 2 + 8;
+      let ch = 180;
+      for (; ch > 28; ch -= 1) {
+        ringA = maxX - ch / 2;
+        ringB = maxY - ch / 2;
+        const r = Math.min(ringA, ringB);
+        const clear = ringA < ringB ? ringA - ch / 2 >= tw : ringB - ch / 2 >= th;
+        const space = (2 * Math.PI * r + 4 * Math.abs(ringA - ringB)) / n;
+        if (clear && ch * 0.71 <= space * ((r - ch / 2) / r) * 0.94) break;
+      }
+      circleS = Math.min(1, ch / cardH);
+    }
 
     function measure() {
       w = stage.clientWidth;
       h = stage.clientHeight;
-      const narrow = w < 700;
-      cardH = clamp(h * (narrow ? 0.3 : 0.34), 180, 320);
-      cardW = cardH * 0.71;
+      phone = isPhone();
+      compact = phone || touch;
+      if (phone) { morph.x = 1; morph.v = 0; }
+      if (compact) {
+        measureCompact();
+      } else {
+        cardH = clamp(h * 0.34, 180, 320);
+        cardW = cardH * 0.71;
+        circleR = Math.min(Math.min(w, h) * 0.35, 350);
+        circleS = Math.min(0.5, ((2 * Math.PI * circleR) / n) * 0.8 / cardW);
+        stepPx = cardW + 16;
+        arcR = Math.min(w, h * 1.5) * 1.1;
+        stepAng = 2 * Math.asin(Math.min(1, stepPx / (2 * arcR)));
+        headFrom = h / 2 - title.offsetHeight / 2;
+        headTo = bar.offsetHeight + 16;
+        const headBottom = headTo + head.offsetHeight;
+        const floor = h - dock.offsetHeight;
+        apexY = Math.max((headBottom + floor) / 2, headBottom + cardH / 2 + 24);
+      }
       layer.style.setProperty('--card-w', `${cardW}px`);
       layer.style.setProperty('--card-h', `${cardH}px`);
-      circleR = Math.min(Math.min(w, h) * 0.35, 350);
-      circleS = Math.min(0.5, ((2 * Math.PI * circleR) / n) * 0.8 / cardW);
-      stepPx = cardW + (narrow ? 12 : 16);
-      arcR = Math.min(w, h * 1.5) * (narrow ? 1.4 : 1.1);
-      stepAng = 2 * Math.asin(Math.min(1, stepPx / (2 * arcR)));
       // o arco começa e acaba cheio: o centro nunca chega às pontas da fila
       const halfVisible = Math.ceil(w / 2 / stepPx);
       cStart = Math.min(halfVisible, (n - 1) / 2);
       cEnd = Math.max(n - 1 - halfVisible, (n - 1) / 2);
-      headFrom = h / 2 - title.offsetHeight / 2;
-      headTo = bar.offsetHeight + 16;
-      const headBottom = headTo + head.offsetHeight;
-      const floor = h - dock.offsetHeight;
-      apexY = Math.max((headBottom + floor) / 2, headBottom + cardH / 2 + 24);
     }
 
     function progress() {
       const rect = section.getBoundingClientRect();
       return clamp(-rect.top / Math.max(1, rect.height - stage.offsetHeight));
     }
+
+    // que parte do scroll abre a roda, e que parte passa as fotos
+    const morphAt = (p) => (phone ? 1 : clamp(p / MORPH_END));
+    const spinStart = () => (phone ? 0 : MORPH_END);
+    const spinAt = (p) => clamp((p - spinStart()) / (1 - spinStart()));
 
     const morph = { x: 0, v: 0 };
     const spin = { x: 0, v: 0 };
@@ -156,7 +246,53 @@
     let last = 0;
     let focusT = null;
 
+    // a roda abre a partir da foto do topo: as da direita saem para a direita, as da esquerda
+    // para a esquerda. As que teriam de atravessar o ecrã apagam-se e reaparecem já no lugar.
+    function compactTarget(c, m, t, out) {
+      const k = ((c.i - cStart + n * 1.5) % n) - n / 2;
+      if (phase === 'line') {
+        out.x = w / 2 + k * (cardW * circleS + 8);
+        out.y = midY;
+        out.r = 0;
+        out.s = circleS;
+        out.o = 1;
+        return;
+      }
+      const [px, py, pr] = ringPoint(ringA, ringB, (k + n) % n / n);
+      const theta = (c.i - lerp(cStart, cEnd, t)) * stepAng;
+      const wraps = k < 0 && c.i > cStart;
+      const at = wraps ? Number(m >= 0.2) : m;
+      out.x = lerp(w / 2 + px, w / 2 + arcR * Math.sin(theta) + mouse.x, at);
+      out.y = lerp(midY + py, apexY + arcR * (1 - Math.cos(theta)), at);
+      out.r = lerp(k < 0 ? pr - 360 : pr, deg(theta), at);
+      // primeiro afastam-se, só depois crescem
+      out.s = lerp(circleS, 1, at * at);
+      out.o = 1;
+      if (!wraps) return;
+      const side = at ? 'arc' : 'ring';
+      if (c.side !== side) {
+        c.side = side;
+        c.arrived = false;
+        c.o = 0;
+        c.vo = 0;
+      }
+      if (Math.hypot(c.x - out.x, c.y - out.y) < 24) c.arrived = true;
+      if (!c.arrived) out.o = 0;
+      else out.o = at ? Number(m > 0.9) : clamp(1 - m / 0.1);
+    }
+
+    // telemóvel: sempre no arco; antes da entrada, um pouco abaixo e invisível
+    function phoneTarget(c, t, out) {
+      const theta = (c.i - lerp(cStart, cEnd, t)) * stepAng;
+      out.x = w / 2 + arcR * Math.sin(theta);
+      out.y = apexY + arcR * (1 - Math.cos(theta)) + (started ? 0 : 60);
+      out.r = deg(theta);
+      out.s = 1;
+      out.o = started ? 1 : 0;
+    }
+
     function targetOf(c, m, t, out) {
+      if (phone) { phoneTarget(c, t, out); return; }
       if (phase === 'scatter') {
         out.x = w / 2 + (c.rx - 0.5) * w * 1.5;
         out.y = h / 2 + (c.ry - 0.5) * h * 1.5;
@@ -165,6 +301,7 @@
         out.o = 0;
         return;
       }
+      if (compact) { compactTarget(c, m, t, out); return; }
       if (phase === 'line') {
         out.x = w / 2 + (c.i - (n - 1) / 2) * (cardW * circleS + 8);
         out.y = h / 2;
@@ -204,8 +341,8 @@
       const dt = Math.min((now - last) / 1000, 1 / 30);
       last = now;
       const p = progress();
-      let settled = spring(morph, 'x', 'v', clamp(p / MORPH_END), 60, 20, dt);
-      const spinTarget = focusT !== null ? focusT : clamp((p - MORPH_END) / (1 - MORPH_END));
+      let settled = spring(morph, 'x', 'v', morphAt(p), 60, 20, dt);
+      const spinTarget = focusT !== null ? focusT : spinAt(p);
       settled = spring(spin, 'x', 'v', spinTarget, 60, 20, dt) && settled;
       settled = spring(mouse, 'x', 'v', mouseTarget, 30, 20, dt) && settled;
 
@@ -236,12 +373,15 @@
       introDone = true;
       stage.classList.add('is-circle');
       const p = progress();
-      morph.x = clamp(p / MORPH_END);
-      spin.x = clamp((p - MORPH_END) / (1 - MORPH_END));
+      morph.x = morphAt(p);
+      spin.x = spinAt(p);
       const out = {};
       for (const c of cards) {
         targetOf(c, morph.x, spin.x, out);
-        Object.assign(c, { x: out.x, y: out.y, r: out.r, s: out.s, o: out.o });
+        Object.assign(c, { x: out.x, y: out.y, r: out.r, s: out.s });
+        // já no lugar: a segunda passagem dá a opacidade certa às que dão a volta
+        targetOf(c, morph.x, spin.x, out);
+        c.o = out.o;
         paint(c);
       }
       paintHead(morph.x);
@@ -251,6 +391,13 @@
       if (started) return;
       started = true;
       if (progress() > 0.05) { snapToScroll(); return; }
+      if (phone) {
+        phase = 'circle';
+        stage.classList.add('is-circle');
+        setTimeout(() => { introDone = true; }, 900);
+        wake();
+        return;
+      }
       // o título aparece só no círculo, para a linha não lhe passar por cima
       const setPhase = (next) => { phase = next; wake(); };
       setTimeout(() => setPhase('line'), TO_LINE_MS);
@@ -266,7 +413,7 @@
       Object.assign(c, { x: seed.x, y: seed.y, r: seed.r, s: seed.s, o: seed.o });
       paint(c);
     }
-    paintHead(0);
+    paintHead(morph.x);
 
     new IntersectionObserver(([e]) => {
       near = e.isIntersecting;
@@ -281,7 +428,11 @@
     new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); }, { threshold: 0.4 }).observe(stage);
 
     window.addEventListener('scroll', wake, { passive: true });
-    new ResizeObserver(() => { measure(); wake(); }).observe(stage);
+    const remeasure = () => { measure(); wake(); };
+    new ResizeObserver(remeasure).observe(stage);
+    // as barras do browser abrem e fecham sem mudar o palco
+    window.addEventListener('resize', remeasure);
+    if (document.fonts) document.fonts.ready.then(remeasure);
 
     if (window.matchMedia('(pointer: fine)').matches) {
       stage.addEventListener('pointermove', (e) => {
@@ -299,7 +450,7 @@
       const span = cEnd - cStart;
       // sem limitar: as originais ficam antes do início do percurso de scroll
       focusT = span > 0 ? (card.i - cStart) / span : 0;
-      const p = clamp(progress(), MORPH_END, 1);
+      const p = clamp(progress(), spinStart(), 1);
       const top = section.getBoundingClientRect().top + window.scrollY;
       window.scrollTo({ top: top + p * (section.offsetHeight - stage.offsetHeight), behavior: 'instant' });
       wake();

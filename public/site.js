@@ -479,6 +479,8 @@
     syncDock();
   }, { rootMargin: '-40% 0px 0px 0px' }).observe($('inicio'));
   new IntersectionObserver(([e]) => { inBook = e.isIntersecting; syncDock(); }).observe($('agendar'));
+  // com o telemóvel deitado, o styles.css esconde a doca enquanto as fotos estão no ecrã
+  new IntersectionObserver(([e]) => { dock.classList.toggle('over-works', e.isIntersecting); }, { rootMargin: '-45% 0px' }).observe($('trabalhos'));
 
   // ---------- entrada das secções, a mesma da equipa ----------
   // o título desce, o conteúdo sobe em sequência

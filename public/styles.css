@@ -257,7 +257,7 @@ button { font: inherit; }
 @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 /* tablet: a mesma estrutura do desktop; sem os serviços, para o resto caber com letra legível */
-@media (min-width: 700px) and (max-width: 1099px) {
+@media (min-width: 700px) and (max-width: 1099px), (min-width: 560px) and (max-width: 699px) and (max-height: 499px) {
   .h-tl, .h-tr { font-size: max(12px, calc(21 / 16.78 * 1cqw)); }
   .h-tc { font-size: max(12.5px, calc(24.4 / 16.78 * 1cqw)); }
   .h-tag { font-size: max(15px, calc(35 / 16.78 * 1cqw)); }
@@ -275,7 +275,7 @@ button { font: inherit; }
 }
 
 /* do tablet ao desktop: a fotografia e a palavra dissolvem-se no fundo, e o modelo leva os riscos do telemóvel */
-@media (min-width: 700px) {
+@media (min-width: 700px), (min-width: 560px) and (max-height: 499px) {
   /* corta 1px acima do fim da dissolução, para o retrato não deixar um fio de luz na junta */
   .plate { clip-path: inset(0 0 1px); }
   .plate::after { content: ""; position: absolute; inset: auto 0 0; height: 16%; background: linear-gradient(to bottom, rgb(17 17 16 / 0), var(--ink) 92%); pointer-events: none; z-index: 2; }
@@ -284,8 +284,14 @@ button { font: inherit; }
   .plate-scribble-b { left: 64.84%; top: 87.8%; width: 5.2%; }
 }
 
+/* telemóvel deitado: o cartaz ocupa a largura toda, com as margens do resto do site, em vez de caber na altura */
+@media (min-width: 560px) and (max-width: 1099px) and (max-height: 499px) {
+  .hero { display: block; min-height: 0; }
+  .stage { width: 100%; }
+}
+
 /* telemóvel: cartaz vertical. O topo é composto em cqw e o resto segue em coluna, centrado */
-@media (max-width: 699px) {
+@media (max-width: 559px), (max-width: 699px) and (min-height: 500px) {
   .stage { display: flex; flex-direction: column; align-items: center; width: 100%; aspect-ratio: auto; padding: 118vw 0 6vw; text-align: center; }
   .h-tl, .h-tr { top: 5.5cqw; font-size: max(11px, 2.75cqw); }
   .h-tl { left: 5.5cqw; text-align: left; }
@@ -401,9 +407,10 @@ button { font: inherit; }
 }
 
 /* ---------- trabalhos ---------- */
-.works { position: relative; height: 300svh; }
-.works.is-empty { height: 200svh; }
-.works-stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+/* o palco tem a altura do ecrã com as barras do browser recolhidas, para nunca cortar as fotos a meio */
+.works { position: relative; height: calc(100lvh + 200svh); }
+.works.is-empty { height: calc(100lvh + 100svh); }
+.works-stage { position: sticky; top: 0; height: 100lvh; overflow: clip; }
 .works-cards { position: absolute; inset: 0; }
 .works-head {
   position: absolute;
@@ -418,6 +425,25 @@ button { font: inherit; }
 .works-stage.is-circle .works-head { opacity: 1; }
 .works-head .display { font-size: min(9.6vw, 10.5svh, 5rem); }
 .works-text { margin: .75rem auto 0; max-width: 34ch; color: var(--white); text-wrap: balance; }
+
+/* telemóvel deitado: título, frase e botão numa só linha, e o resto da altura fica para as fotos */
+@media (orientation: landscape) and (max-height: 499px) {
+  .works:not(.is-static) .works-head { display: flex; align-items: center; gap: 1.25rem; padding-inline: var(--gutter); text-align: left; }
+  .works:not(.is-static) .works-head .display { font-size: 1.75rem; }
+  .works:not(.is-static) .works-extra { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 1rem; }
+  .works:not(.is-static) .works-text { margin: 0; max-width: none; }
+  .works:not(.is-static) .works-more { flex: none; margin: 0 0 0 auto; }
+  /* sobre as fotos a doca sai; o botão Agendar continua na barra de cima */
+  .dock.on.over-works { transform: translateY(101%); visibility: hidden; }
+}
+
+/* telemóvel: sem a roda, o scroll só tem de passar as fotos */
+@media (max-width: 699px), (orientation: landscape) and (max-height: 499px) {
+  .works:not(.is-static) { height: calc(100lvh + 170svh); }
+}
+@media (orientation: landscape) and (max-height: 499px) {
+  .works:not(.is-static) { height: calc(100lvh + 230svh); }
+}
 
 .work-card {
   position: absolute;
@@ -581,6 +607,15 @@ html.is-locked { overflow: hidden; }
   .works-frame.has-swap img { max-height: calc(100dvh - 14rem); }
   .works-prev { left: calc(50% - 3.25rem); }
   .works-next { right: calc(50% - 3.25rem); }
+}
+/* telemóvel deitado: o botão do antes passa para o lado, para a foto usar a altura toda */
+@media (orientation: landscape) and (max-height: 499px) {
+  .works-view img, .works-frame.has-swap img { max-height: calc(100dvh - 2rem); }
+  .works-frame { flex-direction: row; }
+  .works-frame.has-swap .works-swap { position: absolute; right: 5rem; bottom: 1rem; }
+  .works-step { top: 50%; bottom: auto; margin-top: -1.375rem; }
+  .works-prev { left: 1rem; }
+  .works-next { right: 1rem; }
 }
 @media (hover: hover) {
   .works-step:hover, .works-close:hover { background: #232321; border-color: rgb(236 228 214 / .4); }
