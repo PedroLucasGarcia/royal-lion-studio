@@ -109,15 +109,20 @@ const SECTIONS = [
       },
       {
         title: 'Opiniões de clientes',
-        note: 'A secção só aparece no site quando tiver pelo menos uma opinião. Usa apenas opiniões reais.',
+        note: 'A secção aparece com a nota do Google ou com pelo menos uma opinião. Usa apenas opiniões reais. A nota e o número não se atualizam sozinhos.',
         fields: [
           { path: 'testimonials.visible', label: 'Mostrar as opiniões no site', type: 'toggle', wide: true },
           { path: 'testimonials.title', label: 'Título', type: 'text', wide: true },
+          { path: 'testimonials.rating', label: 'Nota no Google', type: 'text', hint: 'Por exemplo, 5,0.' },
+          { path: 'testimonials.count', label: 'Número de avaliações', type: 'text' },
+          { path: 'testimonials.more', label: 'Texto do botão', type: 'text' },
+          { path: 'testimonials.url', label: 'Link das avaliações', type: 'url' },
           {
-            path: 'testimonials.items', label: 'Opiniões', hideLabel: true, type: 'list', addLabel: 'Adicionar opinião', blank: { text: '', name: '' }, cols: 1, wide: true,
+            path: 'testimonials.items', label: 'Opiniões', hideLabel: true, type: 'list', addLabel: 'Adicionar opinião', blank: { text: '', name: '', date: '' }, cols: 1, wide: true,
             item: [
               { key: 'text', label: 'Opinião', type: 'area' },
               { key: 'name', label: 'Nome de quem escreveu', type: 'text' },
+              { key: 'date', label: 'Data aproximada (ano-mês-dia)', type: 'text' },
             ],
           },
         ],

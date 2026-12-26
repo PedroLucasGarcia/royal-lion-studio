@@ -22,7 +22,7 @@ Barbearia profissional em Lamego, desde 2025, que atende homens e mulheres. Lema
 
 ## Operating Context
 - Morada: R. da Olaria 65, 5100-155 Lamego, Portugal.
-- Aberto de terça a sábado, 09h–12h e 14h–19h.
+- Aberto de segunda a sábado, 09h–12h e 14h–19h.
 - Idioma: português de Portugal.
 
 ## Capabilities and Constraints
@@ -33,7 +33,7 @@ Barbearia profissional em Lamego, desde 2025, que atende homens e mulheres. Lema
 - Exige alojamento Node com disco persistente.
 
 ## Brand Commitments
-- Paleta: #111110, #ECE4D6, #2F7A4B, #B8B1A5, com preto e branco permitidos. O fundo do site é todo de uma só cor, incluindo o início. Títulos, letras e logótipos a branco, exceto SERVIÇOS e ABERTO DE TERÇA A SÁBADO no hero, a verde. Botões de marcação em branco com opacidade, sem opacidade no hover.
+- Paleta: #111110, #ECE4D6, #2F7A4B, #B8B1A5, com preto e branco permitidos. O fundo do site é todo de uma só cor, incluindo o início. Títulos, letras e logótipos a branco, exceto SERVIÇOS e ABERTO DE SEGUNDA A SÁBADO no hero, a verde. Botões de marcação em branco com opacidade, sem opacidade no hover.
 - Mundo visual minimalista inspirado no sistema de design da Linear: tipo de letra, formatação, alinhamento e botões. O início é a exceção: mantém o seu poster original, com os elementos a aparecerem aos poucos. Mantêm-se o retrato sem fundo e o escudo com leão e coroa.
 - Tem de ficar claro que a casa corta cabelo de homem e de mulher.
 

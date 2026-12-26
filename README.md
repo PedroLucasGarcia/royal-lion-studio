@@ -10,7 +10,7 @@ O site tem um objetivo: levar quem o visita a marcar um horário. O resto da pá
 - **Serviços:** corte, barba, coloração, tratamentos, próteses capilares, alisamentos, madeixas, lavar e secar, para homens e para mulheres.
 - **Equipa:** Felipe Ferreira, Thaynara Lorrany e Luana Garcia.
 - **Contactos e localização:** R. da Olaria 65, 5100-155 Lamego. O mapa só carrega quando o visitante o abre.
-- **Horário:** de terça a sábado, das 09h às 12h e das 14h às 19h.
+- **Horário:** de segunda a sábado, das 09h às 12h e das 14h às 19h.
 - **Rodapé:** o escudo da casa e o acesso ao Livro de Reclamações.
 
 ## Marcação

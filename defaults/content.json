@@ -27,7 +27,7 @@
     "servicesTitle": "SERVIÇOS",
     "services": ["CORTE", "BARBA", "COLORAÇÃO", "TRATAMENTOS", "PRÓTESES CAPILARES", "ALISAMENTOS", "MADEIXAS", "LAVAR E SECAR"],
     "cta": "AGENDE SEU HORÁRIO",
-    "hoursTitle": "ABERTO DE TERÇA A SÁBADO",
+    "hoursTitle": "ABERTO DE SEGUNDA A SÁBADO",
     "hours": "09H – 12H | 14H – 19H",
     "address": "R. da Olaria 65, 5100-155 Lamego"
   },
@@ -147,7 +147,31 @@
       { "src": "/video/tratamento-vapor.mp4", "poster": "/video/tratamento-vapor.webp", "alt": "Tratamento capilar com vapor no lavatório" }
     ]
   },
-  "testimonials": { "visible": true, "title": "Quem já cá veio", "items": [] },
+  "testimonials": {
+    "visible": true,
+    "title": "Quem já cá veio",
+    "rating": "5,0",
+    "count": "24 avaliações no Google",
+    "more": "Ver as avaliações no Google",
+    "url": "https://www.google.com/maps/place/Royal+Lion+Studio+Barbershop/@41.0971257,-7.8084639,17z/data=!4m8!3m7!1s0xd24adc369044151:0x10a7f2c4c913c0fa!8m2!3d41.0971257!4d-7.8084639!9m1!1b1!16s%2Fg%2F11mc9fmq2r",
+    "items": [
+      {"text": "Desde o atendimento, ao professionalismo tanto no serviço masculino e feminino são Top\nTanto o Felipe como Thaira são excelentes no que fazem. Desejo muito sucesso neste novo espaço.", "name": "Sandra Simoes", "date": "2026-09-26"},
+      {"text": "Profissionalismo e muita atenção com as crianças! Meu filho amou a experiência além da alto estima que ficou de milhões!\nMuito obrigada Felipe e equipe !", "name": "Leticia Silva", "date": "2025-12-26"},
+      {"text": "Na melhor barbearia de Lamego, o cuidado é arte.", "name": "Guilherme Gonçalves", "date": "2025-12-26"},
+      {"text": "Atendimento excelente, em todos os sentidos da atendente e o barbeiro, super educados.", "name": "Jamilly Milly", "date": "2026-02-26"},
+      {"text": "Entrei em contato com ele pela manhã e ele conseguiu agendar um horário para mim no mesmo dia. Ele é um profissional muito habilidoso e simpático, e fez um ótimo trabalho com meu cabelo e barba.\n\n5/5 obrigado", "name": "tal alony", "date": "2025-12-26", "note": "traduzido pelo Google"},
+      {"text": "Melhor barbearia de Lamego. Preço mais barato e corta muito bemm e o Filipe o que corta e o maior rei que conheço.", "name": "Gabriel Morais", "date": "2025-12-26"},
+      {"text": "Atendimento ótimo ótimos funcionários bom espaço e corte ainda melhor melhor barbearia de Lamego", "name": "Martim Correia", "date": "2025-12-26"},
+      {"text": "Atendimento excelente, atenção e cuidado, qualidade e eficiência.", "name": "Rodrigo Freitas", "date": "2026-02-26"},
+      {"text": "Ótimo atendimento, pontualidade, nossa é a melhor!", "name": "José Augusto Rodrigues", "date": "2026-02-26"},
+      {"text": "O melhor de Lamego sem dúvidas!\nAtendimento top.", "name": "Kauã Carvalho", "date": "2025-12-26"},
+      {"text": "Melhor corte", "name": "Emo Genov", "date": "2026-10-26"},
+      {"text": "Qualidade e atendimento muito bom", "name": "Rubenalexandresilvapinto Pinto", "date": "2026-03-26"},
+      {"text": "Ótima, atendimento 5*", "name": "Joao Cardoso", "date": "2025-12-26"},
+      {"text": "O melhor de Portugal", "name": "Marcelo Alves", "date": "2026-02-26"},
+      {"text": "O melhor de Lamego", "name": "joao zinho", "date": "2026-12-19"}
+    ]
+  },
   "booking": {
     "noonaUrl": "https://noona.pt/royallionstudio",
     "pageUrl": "/marcacao",
@@ -170,7 +194,7 @@
       { "q": "A prótese capilar fica com um aspeto natural?", "a": "Sim! Quando escolhida e aplicada corretamente, a prótese capilar pode integrar-se com o teu cabelo, respeitando o formato do rosto, a cor e o estilo que pretendes." },
       { "q": "Preciso de marcar antes de visitar a barbearia?", "a": "Recomendamos que faças uma marcação para garantires o teu horário e evitares tempos de espera." },
       { "q": "Como posso marcar o meu horário?", "a": "É simples! Basta clicares no botão de marcação, escolheres o serviço, a data e a hora que preferes." },
-      { "q": "Quais são os dias e horários de funcionamento?", "a": "Estamos abertos de terça-feira a sábado, das 09h às 12h e das 14h às 19h." }
+      { "q": "Quais são os dias e horários de funcionamento?", "a": "Estamos abertos de segunda-feira a sábado, das 09h às 12h e das 14h às 19h." }
     ]
   },
   "contact": {
@@ -182,7 +206,7 @@
     "mapTitle": "R. da Olaria 65",
     "mapPlace": "Lamego",
     "mapHint": "Clica para abrir o mapa",
-    "hoursLines": "Terça a sábado\n09h – 12h\n14h – 19h",
+    "hoursLines": "Segunda a sábado\n09h – 12h\n14h – 19h",
     "headAddress": "Morada",
     "headHours": "Horário",
     "headReach": "Fala connosco",
@@ -193,7 +217,7 @@
     "reachPlaceholder": "[Telefone e Instagram por confirmar]"
   },
   "schedule": {
-    "openDays": [2, 3, 4, 5, 6],
+    "openDays": [1, 2, 3, 4, 5, 6],
     "blocks": [ { "from": "09:00", "to": "12:00" }, { "from": "14:00", "to": "19:00" } ],
     "interval": 30,
     "capacity": 1,

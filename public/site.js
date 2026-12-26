@@ -326,16 +326,124 @@
     document.querySelectorAll('[data-nav="works"]').forEach((n) => { n.hidden = true; });
   }
 
+  // "há 3 meses", contado a partir da data para não ficar desatualizado
+  function timeAgo(date) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || '');
+    if (!m) return '';
+    const from = new Date(+m[1], m[2] - 1, +m[3]);
+    const now = new Date();
+    const days = Math.floor((now - from) / 864e5);
+    if (days < 0) return '';
+    const months = (now.getFullYear() - from.getFullYear()) * 12 + now.getMonth() - from.getMonth() - (now.getDate() < from.getDate() ? 1 : 0);
+    const years = Math.floor(months / 12);
+    if (years) return years === 1 ? 'há um ano' : `há ${years} anos`;
+    if (months > 0) return months === 1 ? 'há um mês' : `há ${months} meses`;
+    const weeks = Math.floor(days / 7);
+    if (weeks) return weeks === 1 ? 'há uma semana' : `há ${weeks} semanas`;
+    if (!days) return 'hoje';
+    return days === 1 ? 'há um dia' : `há ${days} dias`;
+  }
+
+  // colunas de opiniões a subir, cada uma à sua velocidade; o rato abranda-as
+  function mountQuoteWall(list, items, make) {
+    const SPEEDS = [30, 42, 35]; // píxeis por segundo
+    const wide = window.matchMedia('(min-width: 1000px)');
+    const medium = window.matchMedia('(min-width: 640px)');
+    let watch = null;
+    const build = () => {
+      if (watch) watch.disconnect();
+      const cols = wide.matches ? 3 : medium.matches ? 2 : 1;
+      // com poucas opiniões, cada coluna leva todas e começa numa diferente
+      const split = items.length >= cols * 3;
+      list.classList.toggle('is-tall', split && items.length >= 9);
+      const tracks = Array.from({ length: cols }, (_, c) => {
+        const own = split
+          ? items.filter((_q, i) => i % cols === c)
+          : items.map((_q, i) => items[(i + c) % items.length]);
+        const col = el('div', 'quotes-col');
+        const track = el('div', 'quotes-track');
+        const first = el('div', 'quotes-set');
+        first.append(...own.map(make));
+        track.append(first);
+        col.append(track);
+        // os leitores de ecrã leem cada opinião uma só vez
+        if (!split && c > 0) col.setAttribute('aria-hidden', 'true');
+        return { col, track, first, own, speed: SPEEDS[c] };
+      });
+      list.replaceChildren(...tracks.map((t) => t.col));
+      const measure = () => tracks.forEach((t) => {
+        const unit = t.first.offsetHeight;
+        if (!unit) return;
+        // cópias que cheguem para nunca se ver o fim da coluna
+        const need = 1 + Math.ceil(list.clientHeight / unit);
+        while (t.track.children.length < need) {
+          const copy = t.first.cloneNode(true);
+          copy.setAttribute('aria-hidden', 'true');
+          t.track.append(copy);
+        }
+        t.track.style.setProperty('--unit', `${-unit}px`);
+        t.track.style.setProperty('--time', `${(unit / t.speed).toFixed(2)}s`);
+      });
+      measure();
+      watch = new ResizeObserver(measure);
+      watch.observe(list);
+      tracks.forEach((t) => {
+        watch.observe(t.first);
+        const pace = (rate) => t.track.getAnimations().forEach((a) => a.updatePlaybackRate(rate));
+        t.col.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pace(0.5); });
+        t.col.addEventListener('pointerleave', () => pace(1));
+      });
+    };
+    build();
+    wide.addEventListener('change', build);
+    medium.addEventListener('change', build);
+  }
+
   // ---------- opiniões: só aparecem com conteúdo ----------
   const quotes = (C.testimonials.items || []).filter((q) => q.text);
-  if (C.testimonials.visible !== false && quotes.length) {
+  const rating = parseFloat(String(C.testimonials.rating || '').replace(',', '.'));
+  if (C.testimonials.visible !== false && (quotes.length || rating > 0)) {
     $('opinioes').hidden = false;
-    $('quotesList').append(...quotes.map((q) => {
-      const b = el('blockquote', 'quote');
+    if (rating > 0) {
+      const stars = el('span', 'stars');
+      stars.setAttribute('aria-hidden', 'true');
+      stars.style.setProperty('--fill', `${Math.min(100, rating * 20)}%`);
+      const note = el('strong', '', C.testimonials.rating);
+      note.append(el('span', 'sr', ' em 5 estrelas'));
+      $('quotesRate').append(note, stars, el('span', '', C.testimonials.count || ''));
+      $('quotesRate').hidden = false;
+    }
+    if (/^https:\/\//i.test(C.testimonials.url || '')) {
+      $('quotesMore').href = C.testimonials.url;
+      $('quotesMore').hidden = false;
+    }
+    const makeQuote = (q) => {
+      const f = el('figure', 'quote');
+      const b = el('blockquote');
       b.append(el('p', '', q.text));
-      if (q.name) b.append(el('footer', '', q.name));
-      return b;
-    }));
+      f.append(b);
+      if (q.name) {
+        const by = el('figcaption');
+        const face = el('span', 'quote-face', q.name.trim().charAt(0).toUpperCase());
+        face.setAttribute('aria-hidden', 'true');
+        const who = el('span', 'quote-who');
+        who.append(el('cite', '', q.name));
+        const when = [timeAgo(q.date), q.note].filter(Boolean).join(', ');
+        if (when) who.append(el('span', '', when));
+        by.append(face, who);
+        f.append(by);
+      }
+      return f;
+    };
+    // uma só opinião fica em destaque, ao centro; com mais, sobem em colunas sem fim
+    const list = $('quotesList');
+    if (quotes.length < 2 || reduceMotion) {
+      list.classList.toggle('is-single', quotes.length === 1);
+      list.append(...quotes.map(makeQuote));
+    } else {
+      list.classList.add('is-wall');
+      mountQuoteWall(list, quotes, makeQuote);
+    }
   }
 
   // ---------- perguntas ----------
@@ -505,10 +613,10 @@
       el.style.transitionDelay = `${Math.min(i, 5) * 0.1}s`;
       io.observe(el);
     });
-    riseHead('.doors-head, #teamHead, #quotesTitle, .faq-head');
+    riseHead('.doors-head, #teamHead, #quotesHead, .faq-head');
     riseItems('#doorsRow .door');
     riseItems('#teamPeople .member');
-    riseItems('#quotesList .quote');
+    riseItems('#quotesList:not(.is-wall) .quote, #quotesList.is-wall, #quotesMore');
     riseItems('#agendar .panel');
     riseItems('#faqList details');
     riseItems('.foot');
