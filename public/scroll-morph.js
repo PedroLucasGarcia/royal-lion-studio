@@ -138,7 +138,7 @@
         rx: Math.random(), ry: Math.random(), rr: Math.random(),
         x: 0, y: 0, r: 0, s: 0.6, o: 0,
         vx: 0, vy: 0, vr: 0, vs: 0, vo: 0,
-        side: 'ring', arrived: true,
+        side: 'ring', arrived: true, k: 0,
       });
       cards.push(card);
     }
@@ -162,12 +162,14 @@
       const gap = short ? 12 : 24;
       const roomTop = headTo + head.offsetHeight + gap;
       const room = Math.max(90, floor - gap - roomTop);
-      cardH = short ? room * 0.88 : Math.min(room * 0.8, w * 0.72, 340);
+      cardH = phone
+        ? (short ? room * 0.74 : Math.min(room * 0.7, w * 0.49))
+        : Math.min(room * 0.8, w * 0.72, 340);
       cardW = cardH * 0.71;
       apexY = short ? roomTop + cardH / 2 : roomTop + room / 2;
 
       // arco: a distância conta-se na base dos cartões, onde ficam mais juntos, e nunca dá a volta
-      arcR = short ? w * 2.2 : Math.max(w * 1.8, h * 0.9);
+      arcR = short ? w * 2.2 : Math.max(w * (phone ? 2.3 : 1.8), h * 0.9);
       const angle = () => 2 * Math.atan((cardW + 12) / 2 / (arcR - cardH / 2));
       while (n * angle() > rad(300)) arcR *= 1.1;
       stepAng = angle();
@@ -222,6 +224,7 @@
       const halfVisible = Math.ceil(w / 2 / stepPx);
       cStart = Math.min(halfVisible, (n - 1) / 2);
       cEnd = Math.max(n - 1 - halfVisible, (n - 1) / 2);
+      if (phone) { cStart = 0; cEnd = n - 1; }
     }
 
     function progress() {
@@ -283,12 +286,18 @@
 
     // telemóvel: sempre no arco; antes da entrada, um pouco abaixo e invisível
     function phoneTarget(c, t, out) {
-      const theta = (c.i - lerp(cStart, cEnd, t)) * stepAng;
+      // a fila dá a volta: começa na primeira foto, com a última à esquerda, e acaba na última
+      const at = c.i - t * (n - 1);
+      const k = at - n * Math.round(at / n);
+      const theta = k * stepAng;
       out.x = w / 2 + arcR * Math.sin(theta);
       out.y = apexY + arcR * (1 - Math.cos(theta)) + (started ? 0 : 60);
       out.r = deg(theta);
       out.s = 1;
       out.o = started ? 1 : 0;
+      // ao passar de uma ponta para a outra muda de lugar fora do ecrã, sem o atravessar
+      if (Math.abs(k - c.k) > n / 2) Object.assign(c, { x: out.x, y: out.y, r: out.r, vx: 0, vy: 0, vr: 0 });
+      c.k = k;
     }
 
     function targetOf(c, m, t, out) {

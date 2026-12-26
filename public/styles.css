@@ -439,10 +439,10 @@ button { font: inherit; }
 
 /* telemóvel: sem a roda, o scroll só tem de passar as fotos */
 @media (max-width: 699px), (orientation: landscape) and (max-height: 499px) {
-  .works:not(.is-static) { height: calc(100lvh + 170svh); }
+  .works:not(.is-static) { height: calc(100lvh + 190svh); }
 }
 @media (orientation: landscape) and (max-height: 499px) {
-  .works:not(.is-static) { height: calc(100lvh + 230svh); }
+  .works:not(.is-static) { height: calc(100lvh + 300svh); }
 }
 
 .work-card {
