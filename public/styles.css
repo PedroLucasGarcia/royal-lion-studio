@@ -426,13 +426,13 @@ button { font: inherit; }
 .works-head .display { font-size: min(9.6vw, 10.5svh, 5rem); }
 .works-text { margin: .75rem auto 0; max-width: 34ch; color: var(--white); text-wrap: balance; }
 
-/* telemóvel deitado: título, frase e botão numa só linha, e o resto da altura fica para as fotos */
+/* telemóvel deitado: a mesma pilha centrada, mais compacta, para as fotos caberem inteiras por baixo */
 @media (orientation: landscape) and (max-height: 499px) {
-  .works:not(.is-static) .works-head { display: flex; align-items: center; gap: 1.25rem; padding-inline: var(--gutter); text-align: left; }
   .works:not(.is-static) .works-head .display { font-size: 1.75rem; }
-  .works:not(.is-static) .works-extra { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 1rem; }
-  .works:not(.is-static) .works-text { margin: 0; max-width: none; }
-  .works:not(.is-static) .works-more { flex: none; margin: 0 0 0 auto; }
+  .works:not(.is-static) .works-text { margin-top: .125rem; max-width: none; }
+  .works:not(.is-static) .works-more { position: relative; min-height: 2.25rem; margin-top: .5rem; }
+  /* o botão é mais baixo, mas a área de toque continua com 44px */
+  .works:not(.is-static) .works-more::after { content: ""; position: absolute; inset: -.25rem; }
   /* sobre as fotos a doca sai; o botão Agendar continua na barra de cima */
   .dock.on.over-works { transform: translateY(101%); visibility: hidden; }
 }

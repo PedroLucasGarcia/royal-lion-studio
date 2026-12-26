@@ -163,13 +163,13 @@
       const roomTop = headTo + head.offsetHeight + gap;
       const room = Math.max(90, floor - gap - roomTop);
       cardH = phone
-        ? (short ? room * 0.74 : Math.min(room * 0.7, w * 0.49))
+        ? (short ? room * 0.86 : Math.min(room * 0.7, w * 0.49))
         : Math.min(room * 0.8, w * 0.72, 340);
       cardW = cardH * 0.71;
       apexY = short ? roomTop + cardH / 2 : roomTop + room / 2;
 
       // arco: a distância conta-se na base dos cartões, onde ficam mais juntos, e nunca dá a volta
-      arcR = short ? w * 2.2 : Math.max(w * (phone ? 2.3 : 1.8), h * 0.9);
+      arcR = short ? w * 3.5 : Math.max(w * (phone ? 2.3 : 1.8), h * 0.9);
       const angle = () => 2 * Math.atan((cardW + 12) / 2 / (arcR - cardH / 2));
       while (n * angle() > rad(300)) arcR *= 1.1;
       stepAng = angle();
